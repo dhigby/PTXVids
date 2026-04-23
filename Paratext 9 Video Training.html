@@ -72,6 +72,20 @@
             background-color: #c82333;
         }
 
+        #lang-toggle {
+            background-color: #0056b3;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+            transition: background-color 0.2s;
+            letter-spacing: 0.05em;
+        }
+        #lang-toggle:hover { background-color: #004494; }
+
         #search-bar {
             padding: 10px 15px;
             font-size: 1rem;
@@ -225,6 +239,7 @@
         }
     </style>
     <script src="subtitles.js"></script>
+    <script src="descriptions_fr.js"></script>
 </head>
 <body>
 
@@ -234,6 +249,7 @@
             <div class="stats-container">
                 <div id="watch-stats">Watched: 0 / 0</div>
                 <button id="reset-btn" title="Clear all watched history">Reset Progress</button>
+                <button id="lang-toggle" title="Switch language / Changer de langue">FR</button>
             </div>
             <input type="search" id="search-bar" placeholder="Search by title, description, or sequence...">
         </div>
@@ -1183,6 +1199,46 @@
     </div>
 
     <script>
+
+        const i18n = {
+            en: {
+                pageTitle:         "LangTran: Paratext 9 Video Library",
+                h1:                "Paratext 9 Video Library",
+                watchedLabel:      (w, total) => `Watched: ${w} / ${total}`,
+                resetBtn:          "Reset Progress",
+                resetBtnTitle:     "Clear all watched history",
+                searchPlaceholder: "Search by title, description, or sequence...",
+                tab_Training:      "Paratext 9 Training",
+                tab_Administration:"Administration",
+                tab_Advanced:      "Advanced Training",
+                tab_All:           "All Videos",
+                selectPrompt:      "Select a video to start",
+                selectDesc:        "Choose a category above, then click on any video from the list on the right to play it here.",
+                watchedBadge:      "✓ Watched",
+                seqPrefix:         "Seq: ",
+                noResults:         "No videos match your search.",
+                resetConfirm:      "Are you sure? This will remove the badges that show which videos you have watched.",
+            },
+            fr: {
+                pageTitle:         "LangTran: Bibliothèque de vidéos Paratext 9",
+                h1:                "Bibliothèque de vidéos Paratext 9",
+                watchedLabel:      (w, total) => `Regardées : ${w} / ${total}`,
+                resetBtn:          "Réinitialiser",
+                resetBtnTitle:     "Effacer tout l'historique de visionnage",
+                searchPlaceholder: "Rechercher par titre, description ou séquence...",
+                tab_Training:      "Formation Paratext 9",
+                tab_Administration:"Administration",
+                tab_Advanced:      "Formation avancée",
+                tab_All:           "Toutes les vidéos",
+                selectPrompt:      "Sélectionnez une vidéo pour commencer",
+                selectDesc:        "Choisissez une catégorie ci-dessus, puis cliquez sur une vidéo dans la liste à droite pour la lire ici.",
+                watchedBadge:      "✓ Regardée",
+                seqPrefix:         "Séq. : ",
+                noResults:         "Aucune vidéo ne correspond à votre recherche.",
+                resetConfirm:      "Êtes-vous sûr ? Cela supprimera les badges indiquant les vidéos que vous avez regardées.",
+            }
+        };
+
 document.addEventListener("DOMContentLoaded", () => {
             const dataCategories = document.querySelectorAll(".data-category");
             const playlistContainer = document.getElementById("playlist");
@@ -1192,10 +1248,14 @@ document.addEventListener("DOMContentLoaded", () => {
             const npTitle = document.getElementById("now-playing-title");
             const npDesc = document.getElementById("now-playing-desc");
             const resetBtn = document.getElementById("reset-btn");
-            
+
             let allVideos = [];
-            let currentCategory = "Training"; 
-            
+            let currentCategory = "Training";
+
+            // Language state
+            let currentLang = localStorage.getItem('ptxLang') || 'en';
+            let t = i18n[currentLang];
+
             // Watch progress variables
             let watchedVideos = JSON.parse(localStorage.getItem('paratextWatched')) || [];
             let activeVideoUrl = "";
@@ -1235,8 +1295,39 @@ document.addEventListener("DOMContentLoaded", () => {
             function updateStats() {
                 const statsElement = document.getElementById("watch-stats");
                 if (statsElement) {
-                    statsElement.innerText = `Watched: ${watchedVideos.length} / ${allVideos.length}`;
+                    statsElement.innerText = t.watchedLabel(watchedVideos.length, allVideos.length);
                 }
+            }
+
+            function getDesc(v) {
+                if (currentLang === 'fr' && typeof descriptionsFr !== 'undefined' && descriptionsFr[v.url]) {
+                    return descriptionsFr[v.url];
+                }
+                return v.desc;
+            }
+
+            function applyLanguage() {
+                t = i18n[currentLang];
+                document.documentElement.lang = currentLang;
+                document.title = t.pageTitle;
+                document.querySelector('h1').innerText = t.h1;
+                document.getElementById('reset-btn').innerText = t.resetBtn;
+                document.getElementById('reset-btn').title = t.resetBtnTitle;
+                document.getElementById('search-bar').placeholder = t.searchPlaceholder;
+                document.getElementById('lang-toggle').innerText = currentLang === 'en' ? 'FR' : 'EN';
+                document.querySelector('[data-category="Training"]').innerText = t.tab_Training;
+                document.querySelector('[data-category="Administration"]').innerText = t.tab_Administration;
+                document.querySelector('[data-category="Advanced"]').innerText = t.tab_Advanced;
+                document.querySelector('[data-category="All"]').innerText = t.tab_All;
+                if (!activeVideoUrl) {
+                    npTitle.innerText = t.selectPrompt;
+                    npDesc.innerText = t.selectDesc;
+                } else {
+                    const active = allVideos.find(v => v.url === activeVideoUrl);
+                    if (active) npDesc.innerText = getDesc(active);
+                }
+                updateStats();
+                renderPlaylist(searchBar.value);
             }
 
             // 2. Render the video list
@@ -1247,8 +1338,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 const filteredVideos = allVideos.filter(v => {
                     const matchesCategory = currentCategory === "All" ? true : v.category === currentCategory;
                     const matchesSearch = 
-                        v.title.toLowerCase().includes(lowerFilter) || 
-                        v.desc.toLowerCase().includes(lowerFilter) ||
+                        v.title.toLowerCase().includes(lowerFilter) ||
+                        getDesc(v).toLowerCase().includes(lowerFilter) ||
                         v.seq.toLowerCase().includes(lowerFilter);
                     return matchesCategory && matchesSearch;
                 });
@@ -1259,11 +1350,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     const showBadge = currentCategory === "All" ? `<span class="category-badge">${v.category}</span>` : '';
                     
                     const isWatched = watchedVideos.includes(v.url);
-                    const watchedBadge = isWatched ? `<span class="watched-badge">✓ Watched</span>` : '';
+                    const watchedBadge = isWatched ? `<span class="watched-badge">${t.watchedBadge}</span>` : '';
 
                     card.innerHTML = `
                         <div class="video-meta-top">
-                            <span class="video-seq">${v.seq ? 'Seq: ' + v.seq : 'Video'}</span>
+                            <span class="video-seq">${v.seq ? t.seqPrefix + v.seq : 'Video'}</span>
                             ${showBadge}
                             ${watchedBadge}
                         </div>
@@ -1271,7 +1362,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             <span class="video-title">${v.title}</span>
                             <span class="video-time">${v.time}</span>
                         </div>
-                        <p class="video-desc">${v.desc}</p>
+                        <p class="video-desc">${getDesc(v)}</p>
                     `;
 
                     card.addEventListener("click", () => {
@@ -1294,22 +1385,26 @@ document.addEventListener("DOMContentLoaded", () => {
                         const enKey = baseName; 
                         const frKey = baseName + '.fr';
 
+                        const hasFrSubs = typeof subtitleData !== 'undefined' && !!subtitleData[frKey];
+                        const useDefaultFr = currentLang === 'fr' && hasFrSubs;
+
                         if (typeof subtitleData !== 'undefined' && subtitleData[enKey]) {
                             const trackEn = document.createElement('track');
                             trackEn.kind = 'subtitles';
                             trackEn.label = 'English';
                             trackEn.srclang = 'en';
-                            trackEn.src = 'data:text/vtt;charset=utf-8,' + encodeURIComponent(subtitleData[enKey]); 
-                            trackEn.default = true; 
+                            trackEn.src = 'data:text/vtt;charset=utf-8,' + encodeURIComponent(subtitleData[enKey]);
+                            trackEn.default = !useDefaultFr;
                             videoPlayer.appendChild(trackEn);
                         }
 
-                        if (typeof subtitleData !== 'undefined' && subtitleData[frKey]) {
+                        if (hasFrSubs) {
                             const trackFr = document.createElement('track');
                             trackFr.kind = 'subtitles';
                             trackFr.label = 'Français';
                             trackFr.srclang = 'fr';
-                            trackFr.src = 'data:text/vtt;charset=utf-8,' + encodeURIComponent(subtitleData[frKey]); 
+                            trackFr.src = 'data:text/vtt;charset=utf-8,' + encodeURIComponent(subtitleData[frKey]);
+                            trackFr.default = useDefaultFr;
                             videoPlayer.appendChild(trackFr);
                         }
 
@@ -1317,7 +1412,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         videoPlayer.play().catch(e => console.log("Autoplay blocked."));
 
                         npTitle.innerText = v.title;
-                        npDesc.innerText = v.desc;
+                        npDesc.innerText = getDesc(v);
                         
                         if(window.innerWidth <= 800) {
                             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1327,7 +1422,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
 
                 if(filteredVideos.length === 0) {
-                    playlistContainer.innerHTML = "<p style='color:#666; text-align:center;'>No videos match your search.</p>";
+                    playlistContainer.innerHTML = `<p style='color:#666; text-align:center;'>${t.noResults}</p>`;
                 }
             }
 
@@ -1346,9 +1441,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 renderPlaylist(e.target.value);
             });
 
+            // Language toggle
+            document.getElementById('lang-toggle').addEventListener('click', () => {
+                currentLang = currentLang === 'en' ? 'fr' : 'en';
+                localStorage.setItem('ptxLang', currentLang);
+                applyLanguage();
+            });
+
             // Reset Button Logic
             resetBtn.addEventListener("click", () => {
-                if (confirm("Are you sure?  This will remove the badges that show which videos you have watched.")) {
+                if (confirm(t.resetConfirm)) {
                     watchedVideos = [];
                     localStorage.removeItem('paratextWatched');
                     updateStats();
@@ -1383,8 +1485,7 @@ document.addEventListener("DOMContentLoaded", () => {
             observer.observe(videoPlayer);
             
             // Initial calls
-            updateStats();
-            renderPlaylist();
+            applyLanguage();
         });    
     </script>
 </body>

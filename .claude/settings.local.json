@@ -2,7 +2,11 @@
   "permissions": {
     "allow": [
       "Bash(sed 's/.*\\\\.//')",
-      "Bash(sed 's/\\\\.mp4$//')"
+      "Bash(sed 's/\\\\.mp4$//')",
+      "Bash(git check-ignore *)",
+      "Bash(cat .gitignore)",
+      "Bash(git tag *)",
+      "Bash(git push *)"
     ],
     "additionalDirectories": [
       "c:\\projects\\dev\\PTXVids"
