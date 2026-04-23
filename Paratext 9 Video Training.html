@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LangTran: Paratext 9 Video Library</title>
+    <style>
+        :root {
+            --primary: #0056b3;
+            --primary-hover: #004494;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #333;
+            --text-muted: #666;
+            --border-color: #e0e0e0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        header {
+            width: 100%;
+            max-width: 1200px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        h1 { margin: 0; font-size: 1.8rem; color: var(--primary); }
+        
+        .stats-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #watch-stats {
+            font-size: 0.95rem;
+            color: var(--primary);
+            font-weight: bold;
+            background: #eef5ff;
+            padding: 5px 15px;
+            border-radius: 20px;
+            border: 1px solid var(--primary);
+        }
+
+        #reset-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background-color 0.2s;
+        }
+
+        #reset-btn:hover {
+            background-color: #c82333;
+        }
+
+        #search-bar {
+            padding: 10px 15px;
+            font-size: 1rem;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid #ccc;
+            border-radius: 25px;
+            outline: none;
+        }
+        #search-bar:focus { border-color: var(--primary); }
+
+        /* Category Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            overflow-x: auto;
+            align-items: center;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .tab-btn:hover { background: #eef5ff; color: var(--primary); }
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+        }
+        
+        /* Less prominent All Videos tab pushed to the right */
+        .tab-btn-all {
+            margin-left: auto;
+            font-weight: normal;
+            font-size: 0.9rem;
+            border: 1px dashed #ccc;
+        }
+        .tab-btn-all.active {
+            background: #eef5ff;
+            color: var(--primary);
+            border-style: solid;
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        /* Video Player Section */
+        .player-container {
+            flex: 1;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        video { width: 100%; display: block; }
+        .now-playing-info {
+            background: var(--card-bg);
+            padding: 15px;
+            border-top: 1px solid #eee;
+        }
+        .now-playing-info h2 { margin: 0 0 10px 0; font-size: 1.2rem; }
+        .now-playing-info p { margin: 0; color: var(--text-muted); font-size: 0.95rem; line-height: 1.4; }
+
+        /* Playlist Section */
+        .playlist {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 75vh;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .video-card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            cursor: pointer;
+            border-left: 5px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .video-card:hover {
+            border-left-color: var(--primary);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .video-card.active {
+            border-left-color: var(--primary);
+            background-color: #eef5ff;
+        }
+        .video-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .video-title { font-weight: bold; font-size: 1.05rem; }
+        .video-time { font-size: 0.85rem; color: #888; background: #eee; padding: 2px 6px; border-radius: 4px; }
+        .video-desc { font-size: 0.9rem; color: var(--text-muted); margin: 0; line-height: 1.3;}
+        
+        /* Sequence and Category Badges */
+        .video-meta-top {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .video-seq { font-size: 0.8rem; color: #aaa; margin-right: auto;}
+        .category-badge {
+            font-size: 0.75rem;
+            background: #e0e0e0;
+            color: #333;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .watched-badge {
+            font-size: 0.75rem;
+            background: #28a745;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        /* Hide the original raw tables */
+        #data-sources { display: none; }
+        
+        /* Responsive */
+        @media (max-width: 800px) {
+            .container { flex-direction: column; }
+            .player-container { position: relative; top: 0; }
+            .playlist { max-height: none; overflow-y: visible; }
+            .tab-btn-all { margin-left: 0; } /* Reset on mobile */
+        }
+    </style>
+    <script src="subtitles.js"></script>
+</head>
+<body>
+
+    <header>
+        <div class="header-top">
+            <h1>Paratext 9 Video Library</h1>
+            <div class="stats-container">
+                <div id="watch-stats">Watched: 0 / 0</div>
+                <button id="reset-btn" title="Clear all watched history">Reset Progress</button>
+            </div>
+            <input type="search" id="search-bar" placeholder="Search by title, description, or sequence...">
+        </div>
+        <div class="tabs" id="category-tabs">
+            <button class="tab-btn active" data-category="Training">Paratext 9 Training</button>
+            <button class="tab-btn" data-category="Administration">Administration</button>
+            <button class="tab-btn" data-category="Advanced">Advanced Training</button>
+            <button class="tab-btn tab-btn-all" data-category="All">All Videos</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="player-container">
+            <video id="main-player" controls autoplay>
+                <source id="video-source" src="" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <div class="now-playing-info">
+                <h2 id="now-playing-title">Select a video to start</h2>
+                <p id="now-playing-desc">Choose a category above, then click on any video from the list on the right to play it here.</p>
+            </div>
+        </div>
+
+        <div class="playlist" id="playlist">
+            </div>
+    </div>
+
+    <div id="data-sources">
+        
+        <div class="data-category" data-name="Training">
+		    <table cellpadding=10 border=1 style="max-width:95%;">
+			<tr style="font-weight:bold;">
+			    <th>SeqNo</th>
+			    <th width="40%">Link</th>
+			    <th>Time</th>
+			    <th width="56%">Description</th>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="What is Paratext&#xFF1F;.mp4">What is Paratext?</a></td>
+			    <td align="right">8:09</td>
+			    <td>Paratext is a Bible translation software used by over 10,000 people worldwide. It is currently used in over 2,300 languages. It offers tools for planning, managing, drafting, reviewing, and checking Bible translations. The software includes a Project Plan, a note system for team communication, and support for translation with resources and Enhanced Resources for translators less confident in the source text languages. Collaboration is possible through Paratext Live.</td>
+			</tr>
+			<tr>
+			    <td>0.0.2</td>
+			    <td><a href="Paratext 9; Why Change the Menus &brvbar; 9 &brvbar; 0.0.2.mp4">Paratext 9: Why Change the Menus | 9 | 0.0.2</a></td>
+			    <td align="right">5:02</td>
+			    <td>A description of how the menus work in Paratext 9</td>
+			</tr>
+			<tr>
+			    <td>0.0.1a</td>
+			    <td><a href="Paratext 9; How the Windows Work, Part 1 &brvbar; 9 &brvbar; 0.0.1a.mp4">Paratext 9: How the Windows Work, Part 1 | 9 | 0.0.1a</a></td>
+			    <td align="right">5:07</td>
+			    <td>How to open projects and resources and arrange windows. Windows are arranged by dragging and dropping. Resources can be opened as  panels, tabs, floating windows, and auto-hide. They can also be changed from one type to another.</td>
+			</tr>
+			<tr>
+			    <td>0.0.1b</td>
+			    <td><a href="Paratext 9; How the Windows Work. Part 2 &brvbar; 9 &brvbar; 0.0.1b.mp4">Paratext 9: How the Windows Work. Part 2 | 9 | 0.0.1b</a></td>
+			    <td align="right">5:04</td>
+			    <td>How to use floating windows, autohide windows, and text collections.  Learn to save and restore your window layouts.</td>
+			</tr>
+			<tr>
+			    <td>0.0.3</td>
+			    <td><a href="Quick Reference Window &brvbar; 9.4 &brvbar; 0.0.3.mp4">Quick Reference Window | 9.4 | 0.0.3</a></td>
+			    <td align="right">5:08</td>
+			    <td>Use the Quick Reference window in Paratext to jump to another verse in a separate window (without affecting your current windows).</td>
+			</tr>
+			<tr>
+			    <td>0.2.1a</td>
+			    <td><a href="Change user Interface language &brvbar; 9 &brvbar; 0.2.1a.mp4">Change user Interface language | 9 | 0.2.1a</a></td>
+			    <td align="right">1:52</td>
+			    <td>How to change the user interface language in Paratext. This changes the language Paratext menus and commands are displayed in.</td>
+			</tr>
+			<tr>
+			    <td>0.2.1b</td>
+			    <td><a href="Basics of Projects and Resources with Search &brvbar; 9 &brvbar; 0.2.1b.mp4">Basics of Projects and Resources with Search | 9 | 0.2.1b</a></td>
+			    <td align="right">4:14</td>
+			    <td>In this video, we will explore Paratext, highlighting editable projects and non-editable resources which can be viewed at the same time.</td>
+			</tr>
+			<tr>
+			    <td>0.2.1c</td>
+			    <td><a href="Finding Menu Items &brvbar; 9 &brvbar; 0.2.1c.mp4">Finding Menu Items | 9 | 0.2.1c</a></td>
+			    <td align="right">3:26</td>
+			    <td>In this video, explore Paratext&#39;s two menus: program-wide and project-specific. Learn about menu types and how to search for menu items/commands.</td>
+			</tr>
+			<tr>
+			    <td>0.2.1d</td>
+			    <td><a href="Arranging windows &brvbar; 9 &brvbar; 0.2.1d.mp4">Arranging windows | 9 | 0.2.1d</a></td>
+			    <td align="right">7:28</td>
+			    <td>Discover Paratext&#39;s window configuration options: panels, tabs, autohide, and floating. Learn how to arrange various windows and save layouts.</td>
+			</tr>
+			<tr>
+			    <td>0.2.2a</td>
+			    <td><a href="How to open and modify a text collection &brvbar; 9 &brvbar; 0.2.2a.mp4">How to open and modify a text collection | 9 | 0.2.2a</a></td>
+			    <td align="right">4:52</td>
+			    <td>Discover Paratext&#39;s Text Collection: View multiple resources in one window. Learn to create, modify, and manage collections with various display options, including reordering resources.</td>
+			</tr>
+			<tr>
+			    <td>0.2.3a</td>
+			    <td><a href="Scroll groups &brvbar; 9 &brvbar; 0.2.3a.mp4">Scroll groups | 9 | 0.2.3a</a></td>
+			    <td align="right">5:53</td>
+			    <td>Discover Paratext&#39;s Scroll Groups feature: Set up to five groups (A-E) or choose &#39;none&#39; for independent scrolling. Learn how changing references affects windows within the active scroll group</td>
+			</tr>
+			<tr>
+			    <td>0.2.3b</td>
+			    <td><a href="How to set the keyboard for a project &brvbar; 9 &brvbar; 0.2.3b.mp4">How to set the keyboard for a project | 9 | 0.2.3b</a></td>
+			    <td align="right">3:42</td>
+			    <td>How to tell Paratext which keyboard to use for each project so that it switches keyboards automatically when we move between project windows.</td>
+			</tr>
+			<tr>
+			    <td>0.2.3c</td>
+			    <td><a href="How to swap a text in a window &brvbar; 9 &brvbar; 0.2.3c.mp4">How to swap a text in a window | 9 | 0.2.3c</a></td>
+			    <td align="right">2:57</td>
+			    <td>You can change which text a window displays. This is a way of opening a different text instead of one of your open ones, leaving your window layout the same.</td>
+			</tr>
+			<tr>
+			    <td>0.2.3d</td>
+			    <td><a href="Further Tips on Arranging Windows &brvbar; 9 &brvbar; 0.2.3d.mp4">Further Tips on Arranging Windows | 9 | 0.2.3d</a></td>
+			    <td align="right">4:25</td>
+			    <td>Tip 1: How to swap two windows in Paratext.<br>Tip 2: How to undo a window.<br>Tip 3: How to unpin floating windows.<br>Tip 4: How to widen the autohide column</td>
+			</tr>
+			<tr>
+			    <td>0.2.3e</td>
+			    <td><a href="Viewing non-Biblical texts in Paratext &brvbar; 9 &brvbar; 0.2.3e.mp4">Viewing non-Biblical texts in Paratext | 9 | 0.2.3e</a></td>
+			    <td align="right">1:54</td>
+			    <td>Discover additional books in Paratext, including non-biblical and Deuterocanonical books after REV. Access them easily through the toolbar&#39;s &#39;Select book&#39; option</td>
+			</tr>
+			<tr>
+			    <td>0.2.4</td>
+			    <td><a href="Quickly Navigate to a Bible Reference in Paratext &brvbar; 9 &brvbar; 0.2.4.mp4">Quickly Navigate to a Bible Reference in Paratext | 9 | 0.2.4</a></td>
+			    <td align="right">3:06</td>
+			    <td>Explore Paratext 9&#39;s reference navigation! Learn shortcuts like Ctrl+B for efficient moves to specific references, book beginnings, and chapters. Discover how to navigate to a book by title in this tutorial.</td>
+			</tr>
+			<tr>
+			    <td>0.3</td>
+			    <td><a href="Find Help in Paratext &brvbar; 9 &brvbar; 0.3.mp4">Find Help in Paratext | 9 | 0.3</a></td>
+			    <td align="right">4:50</td>
+			    <td>Get help when using Paratext. Learn to use the &#39;Search menus/help&#39; feature to quickly find commands and access help topics. Discover helpful guides when opening dialog boxes like Paratext Settings.</td>
+			</tr>
+			<tr>
+			    <td>0.3a</td>
+			    <td><a href="Download and Install Resources and Enhanced Resources &brvbar; 9 &brvbar; 0.3a.mp4">Download and Install Resources and Enhanced Resources | 9 | 0.3a</a></td>
+			    <td align="right">4:37</td>
+			    <td>Access a wealth of Bible resources in Paratext for enhanced translation work. Paratext 9 introduces enhanced resources alongside standard ones, downloadable from the Digital Bible Library (DBL).</td>
+			</tr>
+			<tr>
+			    <td>0.4a</td>
+			    <td><a href="What is Send &amp; Receive&#xFF1F; &brvbar; 9 &brvbar; 0.4a.mp4">What is Send & Receive? | 9 | 0.4a</a></td>
+			    <td align="right">2:49</td>
+			    <td>Collaborate with Paratext&#39;s Send/Receive feature. Also, safeguard your project through backup on another device. Explore methods: Internet (ideal), USB, Network folder, or Chorus Hub</td>
+			</tr>
+			<tr>
+			    <td>0.4b</td>
+			    <td><a href="Receive a Project for the First Time &brvbar; 9 &brvbar; 0.4b.mp4">Receive a Project for the First Time | 9 | 0.4b</a></td>
+			    <td align="right">3:59</td>
+			    <td>When the administrator has added you to the project, use the Send/Receive command to get a copy of the project on your computer.</td>
+			</tr>
+			<tr>
+			    <td>0.4c</td>
+			    <td><a href="Keeping a Project in Sync with Send &amp; Receive &brvbar; 9 &brvbar; 0.4c.mp4">Keeping a Project in Sync with Send & Receive | 9 | 0.4c</a></td>
+			    <td align="right">4:27</td>
+			    <td>Use send/receive regularly to keep sharing your work with your colleagues, and to receive their changes. You can use the Send/Receive icon, menu item, and also schedule regular Send/Receives.</td>
+			</tr>
+			<tr>
+			    <td>0.4d</td>
+			    <td><a href="Avoiding Conflicts in a Shared Project &brvbar; 9 &brvbar; 0.4d.mp4">Avoiding Conflicts in a Shared Project | 9 | 0.4d</a></td>
+			    <td align="right">2:05</td>
+			    <td>How to avoid causing conflicts when using Send &amp; Receive.<br>&bull;Only one member at a time should have editing permission.<br>&bull;Other users should add notes.<br>&bull;Do Send/receive more often when making extensive changes.</td>
+			</tr>
+			<tr>
+			    <td>0.5</td>
+			    <td><a href="Introduction to Enhanced Resources &brvbar; 9 &brvbar; 0.5.mp4">Introduction to Enhanced Resources | 9 | 0.5</a></td>
+			    <td align="right">7:46</td>
+			    <td>Explore Enhanced Resources: Major language translations with linked keywords to Greek or Hebrew terms. Access encyclopedic info, audio-visual media, and maps for enriched understanding.</td>
+			</tr>
+			<tr>
+			    <td>0.5.1</td>
+			    <td><a href="Enhanced Resources 1 - Linking a Project &brvbar; 9 &brvbar; 0.5.1.mp4">Enhanced Resources 1 - Linking a Project | 9 | 0.5.1</a></td>
+			    <td align="right">2:11</td>
+			    <td>When you link a translation project with an Enhanced Resource, additional functionality becomes available in the Enhanced Resource. This video describes how to do this linking.</td>
+			</tr>
+			<tr>
+			    <td>0.5.2</td>
+			    <td><a href="Enhanced Resources 2 - Found and Problem Terms &brvbar; 9 &brvbar; 0.5.2.mp4">Enhanced Resources 2 - Found and Problem Terms | 9 | 0.5.2</a></td>
+			    <td align="right">5:38</td>
+			    <td>Learn about the uses of the grey Found and orange Problem buttons in an Enhanced Resource.</td>
+			</tr>
+			<tr>
+			    <td>0.5.3</td>
+			    <td><a href="Enhanced Resources - Biblical Terms List Project Setting &brvbar; 9 &brvbar; 0.5.3.mp4">Enhanced Resources - Biblical Terms List Project Setting | 9 | 0.5.3</a></td>
+			    <td align="right">4:50</td>
+			    <td>Biblical terms in Enhanced Resources. Set the associated Biblical Terms List in Project Settings to control term highlighting. Note: changes in the Biblical Terms Tool won&#39;t affect Enhanced Resources.</td>
+			</tr>
+			<tr>
+			    <td>0.5.4</td>
+			    <td><a href="Enhanced Resources - Searching with Right-Click &brvbar; 9 &brvbar; 0.5.4.mp4">Enhanced Resources - Searching with Right-Click | 9 | 0.5.4</a></td>
+			    <td align="right">6:07</td>
+			    <td>You can search on the underlying source language words by clicking on the blue links in the research pane or by right-clicking on the word in the Enhanced Resource.</td>
+			</tr>
+			<tr>
+			    <td>0.5.5</td>
+			    <td><a href="Enhanced Resources - Searching for Words Using a Shortcut Key &brvbar; 9 &brvbar; 0.5.5.mp4">Enhanced Resources - Searching for Words Using a Shortcut Key | 9 | 0.5.5</a></td>
+			    <td align="right">3:51</td>
+			    <td>How to search for any word in an Enhanced Resource, including using the optional Ctrl + F shortcut key.</td>
+			</tr>
+			<tr>
+			    <td>1.1</td>
+			    <td><a href="My Tasks &brvbar; 9.1+ &brvbar; 1.1.mp4">My Tasks | 9.1+ | 1.1</a></td>
+			    <td align="right">5:02</td>
+			    <td>Discover your assigned tasks in Paratext! This video guides you on finding tasks set by your project administrator, ensuring you know what to focus on. Note: This feature relies on project planning and task assignments by the administrator.</td>
+			</tr>
+			<tr>
+			    <td>1.2.1</td>
+			    <td><a href="Understanding USFMs; Introduction &brvbar; 9 &brvbar; 1.2.1.mp4">Understanding USFMs: Introduction | 9 | 1.2.1</a></td>
+			    <td align="right">3:42</td>
+			    <td>Explore how Paratext uses USFM (special tags) to establish structure, assist in navigation, and aid in formatting translations correctly.</td>
+			</tr>
+			<tr>
+			    <td>1.2.2a</td>
+			    <td><a href="USFM 2 - Standard view and adding markers &brvbar; 9 &brvbar; 1.2.2a.mp4">USFM 2 - Standard view and adding markers | 9 | 1.2.2a</a></td>
+			    <td align="right">4:56</td>
+			    <td>Standard view is recommended for use when drafting and editing a translation. The markers are editable, but they are harder to edit accidentally. One can focus on editing text.</td>
+			</tr>
+			<tr>
+			    <td>1.2.2b</td>
+			    <td><a href="USFM 3 working in Formatted View &brvbar; 9 &brvbar; 1.2.2b.mp4">USFM 3 working in Formatted View | 9 | 1.2.2b</a></td>
+			    <td align="right">2:47</td>
+			    <td>Formatted view hides the USFM tags, displaying only formatting of associated styles. Access the USFM character styles menu with backslash, and use the toolbar style chooser to apply styles.</td>
+			</tr>
+			<tr>
+			    <td>1.2.2c</td>
+			    <td><a href="USFM 4 Using Basic View &brvbar; 9 &brvbar; 1.2.2c.mp4">USFM 4 Using Basic View | 9 | 1.2.2c</a></td>
+			    <td align="right">2:13</td>
+			    <td>Basic view in Paratext shows the Bible&#39;s structure via USFM tags without allowing changes. Ideal for drafting, it simplifies content entry and editing.</td>
+			</tr>
+			<tr>
+			    <td>1.2.2d</td>
+			    <td><a href="USFM 5 - Unformatted view &brvbar; 9 &brvbar; 1.2.2d.mp4">USFM 5 - Unformatted view | 9 | 1.2.2d</a></td>
+			    <td align="right">2:59</td>
+			    <td>In Unformatted view in Paratext, USFM tags and Bible text lack visual distinction, with no tools for tag application. Direct typing allows tag editing, making it suitable for manual adjustments. Not recommended for drafting the translation.</td>
+			</tr>
+			<tr>
+			    <td>1.2.2e</td>
+			    <td><a href="What is Preview&#xFF1F; &brvbar; 9 &brvbar; 1.2.2e.mp4">What is Preview? | 9 | 1.2.2e</a></td>
+			    <td align="right">1:59</td>
+			    <td>Preview view looks similar to Formatted view but does not allow any editing of the text or styles at all. It is useful for viewing the text without any risk of editing.</td>
+			</tr>
+			<tr>
+			    <td>1.2.3</td>
+			    <td><a href="How to type backslash if missing from your keyboard &brvbar; 9 &brvbar; 1.2.3.mp4">How to type backslash if missing from your keyboard | 9 | 1.2.3</a></td>
+			    <td align="right">1:51</td>
+			    <td>Backslash key (\) in Paratext, starts USFM tags and opens the marker menu in some views. Use F5 as an alternative key. Find the shortcut in the project menu by hovering over &lsquo;Insert backslash&rsquo;.</td>
+			</tr>
+			<tr>
+			    <td>1.2.4</td>
+			    <td><a href="The Best Way to Add Verse numbers &brvbar; 9 &brvbar; 1.2.4.mp4">The Best Way to Add Verse numbers | 9 | 1.2.4</a></td>
+			    <td align="right">3:30</td>
+			    <td>Add verse numbers efficiently in Paratext using &#39;Insert Verse Number&#39; in the project menu. It ensures accuracy, adds the correct marker, and restricts errors. Shortcut: Ctrl + K.</td>
+			</tr>
+			<tr>
+			    <td>1.2.5</td>
+			    <td><a href="Markers for Non-Biblical Text &brvbar; 9 &brvbar; 1.2.5.mp4">Markers for Non-Biblical Text | 9 | 1.2.5</a></td>
+			    <td align="right">1:25</td>
+			    <td>Learn to mark non-Biblical text in Paratext. Translators often include extra text for introductions, topic shifts, or different events in narrative. This video guides you through the process.</td>
+			</tr>
+			<tr>
+			    <td>1.3a</td>
+			    <td><a href="Show all chapters &brvbar; 9 &brvbar; 1.3a.mp4">Show all chapters | 9 | 1.3a</a></td>
+			    <td align="right">2:41</td>
+			    <td>You can load more than one chapter at a time into a Paratext window, so that you can scroll up and down between chapters. We can control whether Paratext loads an entire book into a project window.</td>
+			</tr>
+			<tr>
+			    <td>1.3b</td>
+			    <td><a href="Change Text Size with Zoom &brvbar; 9 &brvbar; 1.3b.mp4">Change Text Size with Zoom | 9 | 1.3b</a></td>
+			    <td align="right">3:25</td>
+			    <td>You can change the size of text in any Paratext window using the zoom feature. This is found on the menu for the window. You can alternatively change the text size using Ctrl + and Ctrl -.</td>
+			</tr>
+			<tr>
+			    <td>1.3c</td>
+			    <td><a href="Required Paragraph Markers &brvbar; 9 &brvbar; 1.3c.mp4">Required Paragraph Markers | 9 | 1.3c</a></td>
+			    <td align="right">4:06</td>
+			    <td>When you start typing a new book in Paratext, you may see only chapter and verse numbers. You can start inserting the verse text, but you must add paragraphs to your text also.</td>
+			</tr>
+			<tr>
+			    <td>1.4</td>
+			    <td><a href="How to use Checking Tools &brvbar; 9 &brvbar; 1.4.mp4">How to use Checking Tools | 9 | 1.4</a></td>
+			    <td align="right">6:12</td>
+			    <td>How to use basic check results in Paratext to find assigned checks, view issues, handle missing verses, manage error listings, rerun checks, and track remaining issues.</td>
+			</tr>
+			<tr>
+			    <td>1.5</td>
+			    <td><a href="Marking Tasks as Complete &brvbar; 9.1+ &brvbar; 1.5.mp4">Marking Tasks as Complete | 9.1+ | 1.5</a></td>
+			    <td align="right">3:04</td>
+			    <td>Mark tasks as complete in Paratext based on their type: one-off, by chapter, or specific chapters. Ensure to Send/Receive for team updates and to initiate dependent tasks.</td>
+			</tr>
+			<tr>
+			    <td>1.6b</td>
+			    <td><a href="Conflict Note &brvbar; 9 &brvbar; 1.6b.mp4">Conflict Note | 9 | 1.6b</a></td>
+			    <td align="right">4:50</td>
+			    <td>When two users edit the same item in Paratext between using send and receive, Paratext creates a conflict note. The user with most edits in a chapter are accepted and displayed.</td>
+			</tr>
+			<tr>
+			    <td>1A.3</td>
+			    <td><a href="Insert, View and Edit Footnotes &brvbar; 9 &brvbar; 1A.3.mp4">Insert, View and Edit Footnotes | 9 | 1A.3</a></td>
+			    <td align="right">3:02</td>
+			    <td>How to insert, edit, view, and delete footnotes in your Paratext project, and how to use the footnote pane.</td>
+			</tr>
+			<tr>
+			    <td>1A.4a</td>
+			    <td><a href="How to Add a Glossary Entry &brvbar; 9 &brvbar; 1A.4a.mp4">How to Add a Glossary Entry | 9 | 1A.4a</a></td>
+			    <td align="right">4:32</td>
+			    <td>Using the Edit Renderings dialog box &gt; Glossary tab, is the best way to add an entry to the Glossary. This dialog can be accessed by double clicking Renderings listed in the Biblical Terms Tool and the Biblical Terms Renderings window.</td>
+			</tr>
+			<tr>
+			    <td>1A.4b</td>
+			    <td><a href="Glossary Permission &brvbar; 9 &brvbar; 1A.4b.mp4">Glossary Permission | 9 | 1A.4b</a></td>
+			    <td align="right">48</td>
+			    <td>Users must have the appropriate permissions to add renderings to the glossary or edit the glossary entries directly. If nececssary, contact your administrator for permission.</td>
+			</tr>
+			<tr>
+			    <td>1A.4c</td>
+			    <td><a href="How to Find and Link to a Glossary Entry &brvbar; 9 &brvbar; 1A.4c.mp4">How to Find and Link to a Glossary Entry | 9 | 1A.4c</a></td>
+			    <td align="right">3:41</td>
+			    <td>Learn three ways in Paratext to check if a term is in the glossary. If found, learn how to link it to the rendering, ensuring accurate and linked glossary entries.</td>
+			</tr>
+			<tr>
+			    <td>1A.4d</td>
+			    <td><a href="Edit Glossary Entries &brvbar; 9 &brvbar; 1A.4d.mp4">Edit Glossary Entries | 9 | 1A.4d</a></td>
+			    <td align="right">5:29</td>
+			    <td>Learn how to edit Glossary Entries in Paratext. While editing definitions is straightforward, be aware of potential consequences when editing Citation Forms. Discover recommendations from the experts to avoid issues.</td>
+			</tr>
+			<tr>
+			    <td>1A.5a</td>
+			    <td><a href="Insert Illustrations &brvbar; 9 &brvbar; 1A.5a.mp4">Insert Illustrations | 9 | 1A.5a</a></td>
+			    <td align="right">6:03</td>
+			    <td>Enhance your Bible text in Paratext by inserting illustrations. Confirm usage permissions with your admin or consultant. Add the image file, captions and adjust settings. Switch to Formatted view or Preview to view the picture.</td>
+			</tr>
+			<tr>
+			    <td>1A.5b</td>
+			    <td><a href="More about Illustrations &brvbar; 9 &brvbar; 1A.5b.mp4">More about Illustrations | 9 | 1A.5b</a></td>
+			    <td align="right">3:36</td>
+			    <td>Edit Paratext illustrations settings. Adjust details like description, verse range, or media type by clicking figure markers or the picture in Figure Properties. Description is for non-published details in a major language. Location designates print or electronic use. Use Copyright for the artist&#39;s name.</td>
+			</tr>
+			<tr>
+			    <td>1A.7a</td>
+			    <td><a href="Characters Inventory &brvbar; 9 &brvbar; 1A.7a.mp4">Characters Inventory | 9 | 1A.7a</a></td>
+			    <td align="right">5:55</td>
+			    <td>How to set up the Characters Inventory and mark characters as valid or invalid, so that you can use the Characters Check.</td>
+			</tr>
+			<tr>
+			    <td>1A.6</td>
+			    <td><a href="Book Introductions &brvbar; 9 &brvbar; 1A.6.mp4">Book Introductions | 9 | 1A.6</a></td>
+			    <td align="right">6:40</td>
+			    <td>Learn about the essential standard format markers for adding an introduction to a book.</td>
+			</tr>
+			<tr>
+			    <td>1A.7b</td>
+			    <td><a href="Punctuation Inventory &brvbar; 9 &brvbar; 1A.7b.mp4">Punctuation Inventory | 9 | 1A.7b</a></td>
+			    <td align="right">8:56</td>
+			    <td>Learn how to use the Punctuation Inventory to record what valid and invalid punctuation usage patterns are in the language of your project. so that you can use the Punctuation  Check.</td>
+			</tr>
+			<tr>
+			    <td>2.1a</td>
+			    <td><a href="Spell Check; Approve Spelling of Common Words &brvbar; 9.3+ &brvbar; 2.1a.mp4">Spell Check: Approve Spelling of Common Words | 9.3+ | 2.1a</a></td>
+			    <td align="right">4:47</td>
+			    <td>The very first step towards checking spellings is to mark commonly occurring words as correctly spelled. This is done with the Approve Spelling of Common Words feature. Updated for 9.3.</td>
+			</tr>
+			<tr>
+			    <td>2.1b</td>
+			    <td><a href="Spell Check Current Book &brvbar; 9.3+ &brvbar; 2.1b.mp4">Spell Check Current Book | 9.3+ | 2.1b</a></td>
+			    <td align="right">9:59</td>
+			    <td>The second step in checking spelling is to use Spell Check Current Book. Work through the list of words marking their status as correct or incorrect, or using suggested re-spellings. Any changes to spellings are always offered in context.</td>
+			</tr>
+			<tr>
+			    <td>2.1c</td>
+			    <td><a href="Spell Check; How to use Common Typos Check &brvbar; 9.3+ &brvbar; 2.1c.mp4">Spell Check: How to use Common Typos Check | 9.3+ | 2.1c</a></td>
+			    <td align="right">5:07</td>
+			    <td>What is the Common Typos Check, where is it, and how do I use it?</td>
+			</tr>
+			<tr>
+			    <td>2.1d</td>
+			    <td><a href="Spell Check; More Features of the Wordlist Tool &brvbar; 9.3+ &brvbar; 2.1d.mp4">Spell Check: More Features of the Wordlist Tool | 9.3+ | 2.1d</a></td>
+			    <td align="right">7:48</td>
+			    <td>How to quickly open the Wordlist, filter the wordlist by status, verse range, or a text search, sort the list, view old spellings, change the spelling status of multiple words at once, change or discard a saved correction.</td>
+			</tr>
+			<tr>
+			    <td>2.1e</td>
+			    <td><a href="Wordlist; How to Edit a Verse &brvbar; 9 &brvbar; 2.1e.mp4">Wordlist: How to Edit a Verse | 9 | 2.1e</a></td>
+			    <td align="right">1:52</td>
+			    <td>Edit text easily in concordance views like the Wordlist tool. Double-click an occurrence to jump to the verse in the main window, or use Shift + double-click for a simple edit window.</td>
+			</tr>
+			<tr>
+			    <td>2.1f</td>
+			    <td><a href="Spell Check; How to use Display Spelling Errors &brvbar; 9 &brvbar; 2.1f.mp4">Spell Check: How to use Display Spelling Errors | 9 | 2.1f</a></td>
+			    <td align="right">6:08</td>
+			    <td>Explore Display Spelling Errors feature, which highlights incorrect and suspicious words with red and grey squiggly underlines. Learn Paratext&rsquo;s different implementation in this video tutorial.</td>
+			</tr>
+			<tr>
+			    <td>2.2a</td>
+			    <td><a href="Biblical Terms; Introduction &brvbar; 9 &brvbar; 2.2a.mp4">Biblical Terms: Introduction | 9 | 2.2a</a></td>
+			    <td align="right">6:10</td>
+			    <td>It can be confusing that there are two very similarly named Biblical Terms windows. What are they for? How are they different? Watch this video to find out.</td>
+			</tr>
+			<tr>
+			    <td>2.2b</td>
+			    <td><a href="Biblical Terms; How to Identify a Rendering &brvbar; 9 &brvbar; 2.2b.mp4">Biblical Terms: How to Identify a Rendering | 9 | 2.2b</a></td>
+			    <td align="right">7:26</td>
+			    <td>To use of the Biblical Terms window or the Biblical Terms Rendering panel it is essential to be able to identify which word(s) in your draft translation are the renderings of the biblical terms.</td>
+			</tr>
+			<tr>
+			    <td>2.2c</td>
+			    <td><a href="Biblical Terms; How to Edit or Delete a Rendering &brvbar; 9 &brvbar; 2.2c.mp4">Biblical Terms: How to Edit or Delete a Rendering | 9 | 2.2c</a></td>
+			    <td align="right">4:28</td>
+			    <td>Edit or delete a rendering in Paratext with ease. Discover how to use the asterisk as a wildcard and add a gloss for distinguishing alternative renderings.</td>
+			</tr>
+			<tr>
+			    <td>2.4a</td>
+			    <td><a href="How to Print a Draft - Introduction to PTXprint &brvbar; 9.4 &brvbar; 2.4a.mp4">How to Print a Draft - Introduction to PTXprint | 9.4 | 2.4a</a></td>
+			    <td align="right">2:24</td>
+			    <td>The best way to do a print out is by using a special option to export to PTXprint. PTXprint is a separate program which formats the text and produces a good looking layout which can then be printed.</td>
+			</tr>
+			<tr>
+			    <td>2.4b</td>
+			    <td><a href="How to Print a Draft; 1 - Install PTXprint &brvbar; 9.4 &brvbar; 2.4b.mp4">How to Print a Draft: 1 - Install PTXprint | 9.4 | 2.4b</a></td>
+			    <td align="right">3:00</td>
+			    <td>The best way to print a good-looking draft from Paratext is to use Export Draft PDF (PTXprint). Learn how to install PTXprint.</td>
+			</tr>
+			<tr>
+			    <td>2.4c</td>
+			    <td><a href="How to Print a Draft; 2 - Make Initial PDF with PTXPrint &brvbar; 9.4 &brvbar; 2.4c.mp4">How to Print a Draft: 2 - Make Initial PDF with PTXPrint | 9.4 | 2.4c</a></td>
+			    <td align="right">3:00</td>
+			    <td>The best way to get started in PTXprint is to set the book range and make a PDF. Don&rsquo;t be intimidated by all the settings! The defaults produce a good layout.</td>
+			</tr>
+			<tr>
+			    <td>2.4d</td>
+			    <td><a href="How to Print a Draft; 3 - Adjust Settings in PTXprint &brvbar; 9.4 &brvbar; 2.4d.mp4">How to Print a Draft: 3 - Adjust Settings in PTXprint | 9.4 | 2.4d</a></td>
+			    <td align="right">2:20</td>
+			    <td>Change the page size, add a custom footer, and learn how to find and understand settings in PTXprint.</td>
+			</tr>
+			<tr>
+			    <td>2.4e</td>
+			    <td><a href="How to Print a Draft; 4 - Booklet &brvbar; 9.4 &brvbar; 2.4e.mp4">How to Print a Draft: 4 - Booklet | 9.4 | 2.4e</a></td>
+			    <td align="right">1:50</td>
+			    <td>Learn how to adjust settings in PTXprint to produce a ready-to-print booklet layout with correctly ordered pages.</td>
+			</tr>
+			<tr>
+			    <td>2.4f</td>
+			    <td><a href="How to Print a Draft; 5 - Reopen PDF to Reprint &brvbar; 9.4 &brvbar; 2.4f.mp4">How to Print a Draft: 5 - Reopen PDF to Reprint | 9.4 | 2.4f</a></td>
+			    <td align="right">1:05</td>
+			    <td>Comment localiser rapidement et facilement le fichier PDF que vous avez pr&eacute;c&eacute;demment cr&eacute;&eacute; avec PTXprint afin de pouvoir le rouvrir.</td>
+			</tr>
+			<tr>
+			    <td>2.4g</td>
+			    <td><a href="How to Print a Draft; 6 - Check for PTXprint Updates &brvbar; 9.4 &brvbar; 2.4g.mp4">How to Print a Draft: 6 - Check for PTXprint Updates | 9.4 | 2.4g</a></td>
+			    <td align="right">1:01</td>
+			    <td>PTXprint is updated often as of early 2024, so it is worth checking frequently for updates. Learn how to do this quickly and easily.</td>
+			</tr>
+			<tr>
+			    <td>2.5a</td>
+			    <td><a href="How to Insert Notes &brvbar; 9 &brvbar; 2.5a.mp4">How to Insert Notes | 9 | 2.5a</a></td>
+			    <td align="right">5:33</td>
+			    <td>Insert Notes in your project to communicate  with other team members such as asking questions, making suggestions, noting uncertainties, etc.</td>
+			</tr>
+			<tr>
+			    <td>2.5b</td>
+			    <td><a href="Notes; Comment, Assign, Edit, Tag, Delete &brvbar; 9 &brvbar; 2.5b.mp4">Notes: Comment, Assign, Edit, Tag, Delete | 9 | 2.5b</a></td>
+			    <td align="right">6:25</td>
+			    <td>After someone adds a note in Paratext, take various actions: reply (add a comment), assign, change tags, edit, or delete.</td>
+			</tr>
+			<tr>
+			    <td>2.5c</td>
+			    <td><a href="Notes; Show Changes, Resolve &brvbar; 9 &brvbar; 2.5c.mp4">Notes: Show Changes, Resolve | 9 | 2.5c</a></td>
+			    <td align="right">3:53</td>
+			    <td>How to see what has changed in the verse since the note was created, and how to resolve a note when the to-do item has been taken care of.</td>
+			</tr>
+			<tr>
+			    <td>2.5d</td>
+			    <td><a href="Notes List &brvbar; 9 &brvbar; 2.5d.mp4">Notes List | 9 | 2.5d</a></td>
+			    <td align="right">4:53</td>
+			    <td>Open the Notes List which allows you to more efficiently work through Notes.</td>
+			</tr>
+			<tr>
+			    <td>2.5e</td>
+			    <td><a href="Notes List; How to Filter and Sort Notes &brvbar; 9 &brvbar; 2.5e.mp4">Notes List: How to Filter and Sort Notes | 9 | 2.5e</a></td>
+			    <td align="right">6:34</td>
+			    <td>How to filter notes in the Notes List, including how to see Resolved Notes -- and unresolve them! Also how to Sort notes, and how to use the Assignments and Progress dialog to filter for relevant Notes that need attending to.</td>
+			</tr>
+			<tr>
+			    <td>2.5f</td>
+			    <td><a href="Notes List; How to Search and Use Hashtags &brvbar; 9 &brvbar; 2.5f.mp4">Notes List: How to Search and Use Hashtags | 9 | 2.5f</a></td>
+			    <td align="right">3:25</td>
+			    <td>How to search for Notes in the Notes list. Also learn to add hashtags (or abbreviations) to notes in order to be able to find sets of similar notes using search later.</td>
+			</tr>
+			<tr>
+			    <td>2.5g</td>
+			    <td><a href="Notes; Reattach Note &brvbar; 9 &brvbar; 2.5g.mp4">Notes: Reattach Note | 9 | 2.5g</a></td>
+			    <td align="right">2:26</td>
+			    <td>If a note doesn&#39;t refer to the right scripture text, what can you do? In the Note dialog box there is a &ldquo;Reattach Note&rdquo; button which allows you to make a new text selection, in effect moving the note.</td>
+			</tr>
+			<tr>
+			    <td>3.1a</td>
+			    <td><a href="Biblical Terms; Comparative Texts &brvbar; 9 &brvbar; 3.1a.mp4">Biblical Terms: Comparative Texts | 9 | 3.1a</a></td>
+			    <td align="right">1:52</td>
+			    <td>How to add other texts to the concordance area of the full Biblical Terms window for comparison purposes.</td>
+			</tr>
+			<tr>
+			    <td>3.1b</td>
+			    <td><a href="Biblical Terms; Achieving Consistency &brvbar; 9 &brvbar; 3.1b.mp4">Biblical Terms: Achieving Consistency | 9 | 3.1b</a></td>
+			    <td align="right">5:52</td>
+			    <td>Learn how Biblical Terms can help you produce a more consistent translation. This video shows how you can examine the verses with seemingly missing renderings of a specific Biblical term, and edit the translation to deal with the issues.</td>
+			</tr>
+			<tr>
+			    <td>3.1c</td>
+			    <td><a href="Biblical Terms; Custom Filters, Guess Renderings &brvbar; 9 &brvbar; 3.1c.mp4">Biblical Terms: Custom Filters, Guess Renderings | 9 | 3.1c</a></td>
+			    <td align="right">9:45</td>
+			    <td>Save a custom filter, have Paratext guess renderings for you. Approve guessed renderings in bulk, or reject all remaining guessed renderings. Mark all approved renderings as correctly spelled.</td>
+			</tr>
+			<tr>
+			    <td>3.2a</td>
+			    <td><a href="Back Translation; What is it and What Makes a Good One&#xFF1F; &brvbar; 9 &brvbar; 3.2a.mp4">Back Translation: What is it and What Makes a Good One? | 9 | 3.2a</a></td>
+			    <td align="right">1:15</td>
+			    <td>A good back translation is done by someone not involved in drafting, should be natural, reflecting the back translator&#39;s understanding of the vernacular text&#39;s sense. It must not use helps or other Bibles, and should mirror what the vernacular text says, not what it should say.</td>
+			</tr>
+			<tr>
+			    <td>3.2b</td>
+			    <td><a href="Back Translation; How to Prepare for and Create the Project &brvbar; 9 &brvbar; 3.2b.mp4">Back Translation: How to Prepare for and Create the Project | 9 | 3.2b</a></td>
+			    <td align="right">4:57</td>
+			    <td>Prepare for drafting the back translation by resolving prerequisite tasks and clearing issues in the vernacular translation. Create a linked project with the correct format markers from the main Paratext menu.</td>
+			</tr>
+			<tr>
+			    <td>3.2c</td>
+			    <td><a href="Back Translation; How to Draft and Mark as Finished &brvbar; 9 &brvbar; 3.2c.mp4">Back Translation: How to Draft and Mark as Finished | 9 | 3.2c</a></td>
+			    <td align="right">2:43</td>
+			    <td>Learn how to use the best view to draft the back translation in, and how to mark verses&#39; back translations as finished.</td>
+			</tr>
+			<tr>
+			    <td>3.2d</td>
+			    <td><a href="Back Translation; How the Status Boxes Help &brvbar; 9 &brvbar; 3.2d.mp4">Back Translation: How the Status Boxes Help | 9 | 3.2d</a></td>
+			    <td align="right">5:35</td>
+			    <td>After marking a back translation as complete, changes in the vernacular are shown in the status box as &#39;outdated.&#39; Review and, if needed, mark as finished. Utilize the &#39;view differences&#39; button to see detailed changes, and correct errors in the vernacular translation to restore the check mark in the back translation.</td>
+			</tr>
+			<tr>
+			    <td>3.2e</td>
+			    <td><a href="Back Translation; Ready for the Consultant and their Notes &brvbar; 9 &brvbar; 3.2e.mp4">Back Translation: Ready for the Consultant and their Notes | 9 | 3.2e</a></td>
+			    <td align="right">45</td>
+			    <td>When is a back translation ready to pass on to the consultant? How do they send feedback? Learn these things in this brief video.</td>
+			</tr>
+			<tr>
+			    <td>3.3a</td>
+			    <td><a href="Interlinearizer; How to Start &brvbar; 9.3+ &brvbar; 3.3a.mp4">Interlinearizer: How to Start | 9.3+ | 3.3a</a></td>
+			    <td align="right">7:41</td>
+			    <td>Learn about the different ways to open the Interlinearizer window:<br>1. Create glosses based on a model text<br>2. Create glosses with no model text<br>3. Create a back translation<br>4. Create an adaptation or revision</td>
+			</tr>
+			<tr>
+			    <td>3.3b</td>
+			    <td><a href="How to Use the Interlinearizer &brvbar; 9.3+ &brvbar; 3.3b.mp4">How to Use the Interlinearizer | 9.3+ | 3.3b</a></td>
+			    <td align="right">11:17</td>
+			    <td>Learn how to use the interlinearizer - how to add glosses, change glosses, gloss a phrase or morphemes and control if the word parses line is displayed.</td>
+			</tr>
+			<tr>
+			    <td>3.4a</td>
+			    <td><a href="Basic Checks; References &brvbar; 9 &brvbar; 3.4a.mp4">Basic Checks: References | 9 | 3.4a</a></td>
+			    <td align="right">6:42</td>
+			    <td>The References check verifies that reference details inserted in Parallel Passage and Cross References complies with the project&#39;s settings for Scripture References. This helps ensure all references are written in a consistent way.</td>
+			</tr>
+			<tr>
+			    <td>3.4b</td>
+			    <td><a href="Basic Checks; Quotations &brvbar; 9 &brvbar; 3.4b.mp4">Basic Checks: Quotations | 9 | 3.4b</a></td>
+			    <td align="right">7:20</td>
+			    <td>No description available</td>
+			</tr>
+			<tr>
+			    <td>3.4c</td>
+			    <td><a href="Basic Checks; Quoted Text &brvbar; 9 &brvbar; 3.4c.mp4">Basic Checks: Quoted Text | 9 | 3.4c</a></td>
+			    <td align="right">3:48</td>
+			    <td>The Footnote Quotes check (formerly Quoted Text) verifies that scripture quoted in footnotes and cross references is up to date with any changes made in the text. This check has nothing to do with quotations within scripture itself.</td>
+			</tr>
+			<tr>
+			    <td>3.4d</td>
+			    <td><a href="Basic Checks; Unmatched Pairs of Punctuation &brvbar; 9 &brvbar; 3.4d.mp4">Basic Checks: Unmatched Pairs of Punctuation | 9 | 3.4d</a></td>
+			    <td align="right">2:59</td>
+			    <td>The unmatched Pairs of Punctuation Check finds all instances of punctuation characters that have been identified as occurring only in a pair (e.g. opening and closing brackets) but which currently occur on their own.</td>
+			</tr>
+			<tr>
+			    <td>3.4e</td>
+			    <td><a href="Basic Check; Numbers &brvbar; 9 &brvbar; 3.4e.mp4">Basic Check: Numbers | 9 | 3.4e</a></td>
+			    <td align="right">2:56</td>
+			    <td>The Numbers Check helps find numbers which are formatted incorrectly.</td>
+			</tr>
+			<tr>
+			    <td>3.4f</td>
+			    <td><a href="Basic Checks; Capitalization &brvbar; 9 &brvbar; 3.4f.mp4">Basic Checks: Capitalization | 9 | 3.4f</a></td>
+			    <td align="right">10:03</td>
+			    <td>Paratext&#39;s Capitalization check identifies potentially incorrect capitalization based on punctuation, markers, and word patterns. Customize the check for your project using three inventories.</td>
+			</tr>
+			<tr>
+			    <td>3.4g</td>
+			    <td><a href="Basic Checks; Repeated Words &brvbar; 9 &brvbar; 3.4g.mp4">Basic Checks: Repeated Words | 9 | 3.4g</a></td>
+			    <td align="right">2:28</td>
+			    <td>The repeated words inventory and check helps you find words repeated in the scripture text so you can and examine whether they are deliberate and correct or accidental typing errors that need to be deleted.</td>
+			</tr>
+			<tr>
+			    <td>3.4h</td>
+			    <td><a href="Basic Checks; Exceptions &brvbar; 9 &brvbar; 3.4h.mp4">Basic Checks: Exceptions | 9 | 3.4h</a></td>
+			    <td align="right">4:00</td>
+			    <td>How to handle exceptions when running a basic check by using Deny.</td>
+			</tr>
+			<tr>
+			    <td>4.1</td>
+			    <td><a href="Collaboration Tools; Paratext Live &brvbar; 9.3+ &brvbar; 4.1.mp4">Collaboration Tools: Paratext Live | 9.3+ | 4.1</a></td>
+			    <td align="right">9:11</td>
+			    <td>Paratext Live offers real-time collaboration, similar to Google Docs. Version 9.3+ has two servers; the primary for 9.2 and above users and the secondary for 9.4, 9.3, 9.0, 9.1 and 8.x users.</td>
+			</tr>
+			<tr>
+			    <td>4.2</td>
+			    <td><a href="Collaboration Tools; Chorus Hub &brvbar; 9 &brvbar; 4.2.mp4">Collaboration Tools: Chorus Hub | 9 | 4.2</a></td>
+			    <td align="right">1:56</td>
+			    <td>Chorus Hub facilitates Send/Receive over a Local Area Network - no Internet required.</td>
+			</tr>
+			<tr>
+			    <td>5.1</td>
+			    <td><a href="Book Name USFMs &brvbar; 9 &brvbar; 5.1.mp4">Book Name USFMs | 9 | 5.1</a></td>
+			    <td align="right">6:27</td>
+			    <td>Special USFM markers contain different versions of a Bible book&#39;s names for various purposes. This video covers \h, \toc1, \toc2, \toc3 and \mt - and use of the Scripture Reference Settings Book Names tab.</td>
+			</tr>
+			<tr>
+			    <td>5.2</td>
+			    <td><a href="Find and Replace &brvbar; 9 &brvbar; 5.2.mp4">Find and Replace | 9 | 5.2</a></td>
+			    <td align="right">6:48</td>
+			    <td>Search for a particular word (or &quot;string&quot;) in a project or resource. If you have editing permission, optionally replace it with another word (or &quot;string&quot;) .</td>
+			</tr>
+			<tr>
+			    <td>6.1a</td>
+			    <td><a href="Parallel Passages &brvbar; 9.3+ &brvbar; 6.1a.mp4">Parallel Passages | 9.3+ | 6.1a</a></td>
+			    <td align="right">8:47</td>
+			    <td>Paratext&#39;s Parallel Passages tool aligns similar scripture passages for comparison. Ensure suitable consistency or variation in translation, especially in recounting events like the gospels</td>
+			</tr>
+			<tr>
+			    <td>6.1b</td>
+			    <td><a href="Parallel Passages; Filters and Changed Text &brvbar; 9 &brvbar; 6.1b.mp4">Parallel Passages: Filters and Changed Text | 9 | 6.1b</a></td>
+			    <td align="right">6:14</td>
+			    <td>How to find Parallel Passages you need to review.</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Paratext Lite.mp4">Paratext Lite</a></td>
+			    <td align="right">22:26</td>
+			    <td>Paratext Lite: A Companion to Paratext Bible Translation Software</td>
+			</tr>
+		</table>
+        </div>
+
+        <div class="data-category" data-name="Administration">
+		    <table cellpadding=10 border=1 style="max-width:95%;">
+			<tr style="font-weight:bold;">
+			    <th>SeqNo</th>
+			    <th width="40%">Link</th>
+			    <th>Time</th>
+			    <th width="56%">Description</th>
+			</tr>
+			<tr>
+			    <td>A.1</td>
+			    <td><a href="Who is the Paratext Project Administrator&#xFF1F; &brvbar; 9 &brvbar; A.1.mp4">Who is the Paratext Project Administrator? | 9 | A.1</a></td>
+			    <td align="right">1:05</td>
+			    <td>Learn who should have the Paratext role of &quot;Project Administrator&quot;.</td>
+			</tr>
+			<tr>
+			    <td>A2.1a</td>
+			    <td><a href="Getting Started; Create a New Project &brvbar; 9+ &brvbar; A2.1a.mp4">Getting Started: Create a New Project | 9+ | A2.1a</a></td>
+			    <td align="right">7:58</td>
+			    <td>Administrators learn how to create a new project in Paratext.</td>
+			</tr>
+			<tr>
+			    <td>A2.1b</td>
+			    <td><a href="Getting Started; Register a Paratext Project &brvbar; 9+ &brvbar; A2.1b.mp4">Getting Started: Register a Paratext Project | 9+ | A2.1b</a></td>
+			    <td align="right">7:22</td>
+			    <td>Register a Project for full Send/Receive capability, offsite back-up, and more.</td>
+			</tr>
+			<tr>
+			    <td>A2.2a</td>
+			    <td><a href="Getting Started; Register to Use Paratext - Video Overview &brvbar; 9+ &brvbar; A2.2a.mp4">Getting Started: Register to Use Paratext - Video Overview | 9+ | A2.2a</a></td>
+			    <td align="right">2:52</td>
+			    <td>To add another person to a Paratext project as a translation team member, that person must already be registered to use Paratext. In this video we will direct you to the relevant video instructions for registering team members as Paratext users. If you know everyone you need to add to a project is already registered as a Paratext user, you don&#39;t need to watch this!</td>
+			</tr>
+			<tr>
+			    <td>A2.2b</td>
+			    <td><a href="Getting Started; Register as a Paratext User with Google Account &brvbar; 9+ &brvbar; A2.2b.mp4">Getting Started: Register as a Paratext User with Google Account | 9+ | A2.2b</a></td>
+			    <td align="right">7:14</td>
+			    <td>You must register to use Paratext. These instructions are for users who have a Google account and who will use that to log in to the Paratext registry.</td>
+			</tr>
+			<tr>
+			    <td>A2.2c</td>
+			    <td><a href="Getting Started; Register as a Paratext User with a Non-Google Account &brvbar; 9+ &brvbar; A2.2c.mp4">Getting Started: Register as a Paratext User with a Non-Google Account | 9+ | A2.2c</a></td>
+			    <td align="right">7:40</td>
+			    <td>You must register to use Paratext. These instructions are for users who do not have a Google account and who will create a new account (use a new password) on the Paratext website.</td>
+			</tr>
+			<tr>
+			    <td>A2.2d</td>
+			    <td><a href="Getting Started; Register Another Person &brvbar; 9+ &brvbar; A2.2d.mp4">Getting Started: Register Another Person | 9+ | A2.2d</a></td>
+			    <td align="right">6:53</td>
+			    <td>All users must register to use Paratext. These instructions are for Paratext project administrators, and explains how to register other people as users of Paratext.</td>
+			</tr>
+			<tr>
+			    <td>A2.2e</td>
+			    <td><a href="Getting Started; Verify your Email &brvbar; 9+ &brvbar; A2.2e.mp4">Getting Started: Verify your Email | 9+ | A2.2e</a></td>
+			    <td align="right">1:51</td>
+			    <td>If someone else registered you and entered your email address, you should verify it, especially if you will ever take on the role of a project administrator. This is very quick with a Google email account, but otherwise requires creation of a new password. And that&#39;s it!</td>
+			</tr>
+			<tr>
+			    <td>A2.3a</td>
+			    <td><a href="Getting Started; How to Install Paratext &brvbar; 9+ &brvbar; A2.3a.mp4">Getting Started: How to Install Paratext | 9+ | A2.3a</a></td>
+			    <td align="right">7:44</td>
+			    <td>There are 2 download options for Paratext. This video demonstrates the &quot;Standard Installation&quot;. However it is also relevant for anyone using the &quot;Offline Installation&quot; as the questions you will answer during installation are the same even if the process is a little different.</td>
+			</tr>
+			<tr>
+			    <td>A2.3b</td>
+			    <td><a href="Getting Started - Offline Installation &brvbar; 9+ &brvbar; A2.3b.mp4">Getting Started - Offline Installation | 9+ | A2.3b</a></td>
+			    <td align="right">6:56</td>
+			    <td>When and how to use the Offline installer. How to turn off automatic updates and how to maintain updates manually.</td>
+			</tr>
+			<tr>
+			    <td>A2.4a</td>
+			    <td><a href="Getting Started - Set up Project Synchronization and Add Team Members &brvbar; 9+ &brvbar; A2.4a.mp4">Getting Started - Set up Project Synchronization and Add Team Members | 9+ | A2.4a</a></td>
+			    <td align="right">5:22</td>
+			    <td>One-time step to set up synchronization of the project (send/receive) and optionally add other people to the project so that you can all collaborate on the one project using Paratext.</td>
+			</tr>
+			<tr>
+			    <td>A.2.4b</td>
+			    <td><a href="Getting Started; Edit Project Team Members Online &brvbar; 9+ &brvbar; A.2.4b.mp4">Getting Started: Edit Project Team Members Online | 9+ | A.2.4b</a></td>
+			    <td align="right">2:42</td>
+			    <td>Change a project&#39;s team membership even when you are travelling or away from your work computer for some reason - use the Paratext registry!</td>
+			</tr>
+			<tr>
+			    <td>A2.5a</td>
+			    <td><a href="Getting Started - Create Books &brvbar; 9+ &brvbar; A2.5a.mp4">Getting Started - Create Books | 9+ | A2.5a</a></td>
+			    <td align="right">4:02</td>
+			    <td>A new project does not contain any Bible books. This video explains how to add them.</td>
+			</tr>
+			<tr>
+			    <td>A2.5b</td>
+			    <td><a href="Getting Started; Import Formatted Books &brvbar; 9+ &brvbar; A2.5b.mp4">Getting Started: Import Formatted Books | 9+ | A2.5b</a></td>
+			    <td align="right">9:38</td>
+			    <td>What kind of file will Paratext Import? Does it need to contain USFMs? How can I quickly add key USFMs to my file before importing? Learn how to replace formatting with USFMs in Microsoft Word using Find and Replace.</td>
+			</tr>
+			<tr>
+			    <td>A2.5c</td>
+			    <td><a href="Getting Started; Import Unformatted Books &brvbar; 9+ &brvbar; A2.5c.mp4">Getting Started: Import Unformatted Books | 9+ | A2.5c</a></td>
+			    <td align="right">10:37</td>
+			    <td>What kind of file will Paratext Import? Does it need to contain USFMs? How can I quickly add key USFMs to my file before importing? Learn how to find numbers and insert USFMs in Libre Office using Find and Replace.with regular expressions. Can I just paste text into Paratext?</td>
+			</tr>
+			<tr>
+			    <td>A3.2a</td>
+			    <td><a href="Project Plans; Select and Apply a Base Plan &brvbar; 9.4 &brvbar; A3.2a.mp4">Project Plans: Select and Apply a Base Plan | 9.4 | A3.2a</a></td>
+			    <td align="right">5:18</td>
+			    <td>View the built-in project plans, and select one to use in a project. <br>Paratext does not have a default project plan which is applied to all new projects automatically. To use the assignments and progress features of Paratext, you need to select a base plan and apply it, or create a project plan from scratch. In this video we cover the first of those options.</td>
+			</tr>
+			<tr>
+			    <td>A3.2b</td>
+			    <td><a href="Project Plans; How to get Early Notification of Issues &brvbar; 9.4 &brvbar; A3.2b.mp4">Project Plans: How to get Early Notification of Issues | 9.4 | A3.2b</a></td>
+			    <td align="right">3:07</td>
+			    <td>Learn how to modify the Project Plan to see notifications of issues found by checks in an earlier stage than they are required to be fixed in.</td>
+			</tr>
+			<tr>
+			    <td>A3.2c</td>
+			    <td><a href="Project Plans; Books to Translate (Scope) &brvbar; 9.4 &brvbar; A3.2c.mp4">Project Plans: Books to Translate (Scope) | 9.4 | A3.2c</a></td>
+			    <td align="right">1:55</td>
+			    <td>Learn how to control which books are managed by the project plan and which are not.</td>
+			</tr>
+			<tr>
+			    <td>A3.2d</td>
+			    <td><a href="Project Plans; Define Priorities &brvbar; 9.4 &brvbar; A3.2d.mp4">Project Plans: Define Priorities | 9.4 | A3.2d</a></td>
+			    <td align="right">6:34</td>
+			    <td>Define the priority order of translation work so that you can filter for the highest priority tasks in the Assignments and Progress dialog - and anywhere else you can filter for a verse range.</td>
+			</tr>
+			<tr>
+			    <td>P9.4 | A3.3</td>
+			    <td><a href="Project Plans; Assign Tasks &brvbar; P9.4 &brvbar; A3.3.mp4">Project Plans: Assign Tasks | P9.4 | A3.3</a></td>
+			    <td align="right">10:14</td>
+			    <td>Assign tasks one by one, or in bulk, in the Assignments and Progress window. This is an essential step to get any benefit from having added a project plan.</td>
+			</tr>
+			<tr>
+			    <td>A3.4</td>
+			    <td><a href="Project Plans; Mark Tasks as Complete &brvbar; 9.4 &brvbar; A3.4.mp4">Project Plans: Mark Tasks as Complete | 9.4 | A3.4</a></td>
+			    <td align="right">8:08</td>
+			    <td>Learn how to mark tasks as complete, including even whole stages or books at a time, and a mode which ignores checks.</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Managing Partial Books with Translation Priorities.mp4">Managing Partial Books with Translation Priorities</a></td>
+			    <td align="right">2:52</td>
+			    <td>Using priorities to manage portions of books.</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Project Biblical Terms List; Introduction.mp4">Project Biblical Terms List: Introduction</a></td>
+			    <td align="right">1:35</td>
+			    <td>Get started understanding about customizing a Biblical Terms list using your project Biblical Terms List.</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Project Biblical Terms List; The Basics.mp4">Project Biblical Terms List: The Basics</a></td>
+			    <td align="right">4:15</td>
+			    <td>How to get started adding terms to the customizable Project Biblical Terms List.</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Project Biblical Terms List; Change Default Project List.mp4">Project Biblical Terms List: Change Default Project List</a></td>
+			    <td align="right">1:11</td>
+			    <td>Make sure you change the default (associated) Biblical Terms list for your project so that the right list opens by default in the Biblical Terms windows.</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Project Biblical Terms List; Find and Add Specific Terms.mp4">Project Biblical Terms List: Find and Add Specific Terms</a></td>
+			    <td align="right">2:52</td>
+			    <td>Find and add specific terms to your Project Biblical Terms List. This is an efficient way to add a root term and all its derivations.</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Project Biblical Terms List; Copy Whole List.mp4">Project Biblical Terms List: Copy Whole List</a></td>
+			    <td align="right">3:09</td>
+			    <td>Copy an entire Biblical Terms List to your Project Biblical Terms list, and then customize your list by deleting terms you don&#39;t need to track.</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Project Biblical Terms List; Change Your Source List.mp4">Project Biblical Terms List: Change Your Source List</a></td>
+			    <td align="right">2:09</td>
+			    <td>You can change which list you add terms from when adding terms to your project Biblical Terms list.</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Project Biblical Terms List; Add a Multi-Word Term.mp4">Project Biblical Terms List: Add a Multi-Word Term</a></td>
+			    <td align="right">6:05</td>
+			    <td>Adding a phrase to the project Biblical terms list from the Source Language Tools (SLT).</td>
+			</tr>
+		</table>
+
+        </div>
+
+        <div class="data-category" data-name="Advanced">
+		    <table cellpadding=10 border=1 style="max-width:95%;">
+			<tr style="font-weight:bold;">
+			    <th>SeqNo</th>
+			    <th width="40%">Link</th>
+			    <th>Time</th>
+			    <th width="56%">Description</th>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Source Language Tool - Open the SLT Window.mp4">Source Language Tool - Open the SLT Window</a></td>
+			    <td align="right">1:18</td>
+			    <td>Video shows two ways to open the Source Language Tool window (SLT)</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Source Language Tool - Basic Configuration.mp4">Source Language Tool - Basic Configuration</a></td>
+			    <td align="right">4:14</td>
+			    <td>The Source Language Tool (SLT) can be configured to display the Greek or Hebrew text in an interlinear fashion.  This video covers the transliteration, lemma, word form and (English) gloss lines.  These four lines are considered the basic lines in the interlinear view, but others are possible and are not covered in this video</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Source Language Tool - Alternate Source Texts.mp4">Source Language Tool - Alternate Source Texts</a></td>
+			    <td align="right">4:00</td>
+			    <td>There are various alternate source texts that can be viewed in the Source Language Tool (SLT).  These include the Septuagint, Byzantine Greek New Testament, UBS 4th edition Greek text, and Open Scripture Hebrew Bible.</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Project Biblical Terms List; Introduction.mp4">Project Biblical Terms List: Introduction</a></td>
+			    <td align="right">1:35</td>
+			    <td>Get started understanding about customizing a Biblical Terms list using your project Biblical Terms List.</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Project Biblical Terms List; The Basics.mp4">Project Biblical Terms List: The Basics</a></td>
+			    <td align="right">4:15</td>
+			    <td>How to get started adding terms to the customizable Project Biblical Terms List.</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Project Biblical Terms List; Change Default Project List.mp4">Project Biblical Terms List: Change Default Project List</a></td>
+			    <td align="right">1:11</td>
+			    <td>Make sure you change the default (associated) Biblical Terms list for your project so that the right list opens by default in the Biblical Terms windows.</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Project Biblical Terms List; Find and Add Specific Terms.mp4">Project Biblical Terms List: Find and Add Specific Terms</a></td>
+			    <td align="right">2:52</td>
+			    <td>Find and add specific terms to your Project Biblical Terms List. This is an efficient way to add a root term and all its derivations.</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Project Biblical Terms List; Copy Whole List.mp4">Project Biblical Terms List: Copy Whole List</a></td>
+			    <td align="right">3:09</td>
+			    <td>Copy an entire Biblical Terms List to your Project Biblical Terms list, and then customize your list by deleting terms you don&#39;t need to track.</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Project Biblical Terms List; Change Your Source List.mp4">Project Biblical Terms List: Change Your Source List</a></td>
+			    <td align="right">2:09</td>
+			    <td>You can change which list you add terms from when adding terms to your project Biblical Terms list.</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Project Biblical Terms List; Add a Multi-Word Term.mp4">Project Biblical Terms List: Add a Multi-Word Term</a></td>
+			    <td align="right">6:05</td>
+			    <td>Adding a phrase to the project Biblical terms list from the Source Language Tools (SLT).</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Gathering Statistics from Consultant Check with Hashtags.mp4">Gathering Statistics from Consultant Check with Hashtags</a></td>
+			    <td align="right">9:03</td>
+			    <td>Video describes a process for using hashtags to collect three pieces of data after a consultant check: 1) Percentage of translation consultant&#39;s suggestions accepted by the translation team, 2) Percentage of translation consultant&#39;s suggestions rejected by the translation team, 3) Percentage of issues raised by the translation consultant that were actually inaccuracies in the back translation.</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Adding Markup to multiple words with glossary entries as a batch process.mp4">Adding Markup to multiple words with glossary entries as a batch process</a></td>
+			    <td align="right">7:08</td>
+			    <td>No description available</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Inclusive and Exclusive Pronoun Check.mp4">Inclusive and Exclusive Pronoun Check</a></td>
+			    <td align="right">6:29</td>
+			    <td>How to do a check of inclusive and exclusive pronouns using the Biblical terms tool</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Hebrew word search with syntax.mp4">Hebrew word search with syntax</a></td>
+			    <td align="right">4:47</td>
+			    <td>No description available</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Hebrew word search based on verb stems.mp4">Hebrew word search based on verb stems</a></td>
+			    <td align="right">3:54</td>
+			    <td>How to specify the derived verb stem you want to search for.  Also how to combine two related searches into one list.</td>
+			</tr>
+			<tr>
+			    <td> </td>
+			    <td><a href="Add Scripture Illustrations from a Database of Images.mp4">Add Scripture Illustrations from a Database of Images</a></td>
+			    <td align="right">5:09</td>
+			    <td>How to easily find and add illustrations to your Scripture text from a database of over 2800 Scripture images. This method quickly searches/filters illustrations by keyword, chapter, digital/print availability, and color/black and white. This method also works in a number of different languages.</td>
+			</tr>
+		</table>
+
+        </div>
+
+    </div>
+
+    <script>
+document.addEventListener("DOMContentLoaded", () => {
+            const dataCategories = document.querySelectorAll(".data-category");
+            const playlistContainer = document.getElementById("playlist");
+            const searchBar = document.getElementById("search-bar");
+            const tabButtons = document.querySelectorAll(".tab-btn");
+            const videoPlayer = document.getElementById("main-player");
+            const npTitle = document.getElementById("now-playing-title");
+            const npDesc = document.getElementById("now-playing-desc");
+            const resetBtn = document.getElementById("reset-btn");
+            
+            let allVideos = [];
+            let currentCategory = "Training"; 
+            
+            // Watch progress variables
+            let watchedVideos = JSON.parse(localStorage.getItem('paratextWatched')) || [];
+            let activeVideoUrl = "";
+
+            // 1. Extract data and FIX PATHS for portability
+            dataCategories.forEach(categoryDiv => {
+                const categoryName = categoryDiv.getAttribute("data-name");
+                const rows = categoryDiv.querySelectorAll("tr");
+                
+                rows.forEach((row, index) => {
+                    const cells = row.querySelectorAll("td");
+                    if (cells.length >= 4) {
+                        const seq = cells[0].innerText.trim();
+                        const linkElement = cells[1].querySelector("a");
+                        const title = linkElement ? linkElement.innerText.trim() : "Unknown Title";
+                        
+                        // PORTABILITY FIX: Strip "file:///F:/..." and keep ONLY the filename
+                        let rawHref = linkElement ? linkElement.getAttribute("href") : "";
+                        let fileNameOnly = decodeURIComponent(rawHref.split('/').pop());
+
+                        const time = cells[2].innerText.trim();
+                        const desc = cells[3].innerText.trim();
+
+                        allVideos.push({ 
+                            category: categoryName, 
+                            seq, 
+                            title, 
+                            url: fileNameOnly, // No more F: drive!
+                            time, 
+                            desc 
+                        });
+                    }
+                });
+            });
+
+            // Update stats counter function
+            function updateStats() {
+                const statsElement = document.getElementById("watch-stats");
+                if (statsElement) {
+                    statsElement.innerText = `Watched: ${watchedVideos.length} / ${allVideos.length}`;
+                }
+            }
+
+            // 2. Render the video list
+            function renderPlaylist(filterText = "") {
+                playlistContainer.innerHTML = "";
+                const lowerFilter = filterText.toLowerCase();
+
+                const filteredVideos = allVideos.filter(v => {
+                    const matchesCategory = currentCategory === "All" ? true : v.category === currentCategory;
+                    const matchesSearch = 
+                        v.title.toLowerCase().includes(lowerFilter) || 
+                        v.desc.toLowerCase().includes(lowerFilter) ||
+                        v.seq.toLowerCase().includes(lowerFilter);
+                    return matchesCategory && matchesSearch;
+                });
+
+                filteredVideos.forEach(v => {
+                    const card = document.createElement("div");
+                    card.className = "video-card";
+                    const showBadge = currentCategory === "All" ? `<span class="category-badge">${v.category}</span>` : '';
+                    
+                    const isWatched = watchedVideos.includes(v.url);
+                    const watchedBadge = isWatched ? `<span class="watched-badge">✓ Watched</span>` : '';
+
+                    card.innerHTML = `
+                        <div class="video-meta-top">
+                            <span class="video-seq">${v.seq ? 'Seq: ' + v.seq : 'Video'}</span>
+                            ${showBadge}
+                            ${watchedBadge}
+                        </div>
+                        <div class="video-header">
+                            <span class="video-title">${v.title}</span>
+                            <span class="video-time">${v.time}</span>
+                        </div>
+                        <p class="video-desc">${v.desc}</p>
+                    `;
+
+                    card.addEventListener("click", () => {
+                        document.querySelectorAll(".video-card").forEach(c => c.classList.remove("active"));
+                        card.classList.add("active");
+                        
+                        activeVideoUrl = v.url; // Set the active video for tracking
+
+                        // Strip extension for subtitle matching
+                        const baseName = v.url.substring(0, v.url.lastIndexOf('.')) || v.url;
+
+                        videoPlayer.innerHTML = ''; 
+
+                        const source = document.createElement('source');
+                        source.src = v.url; // Relative path only
+                        source.type = 'video/mp4';
+                        videoPlayer.appendChild(source);
+
+                        // Subtitle logic using Data URIs for security bypass
+                        const enKey = baseName; 
+                        const frKey = baseName + '.fr';
+
+                        if (typeof subtitleData !== 'undefined' && subtitleData[enKey]) {
+                            const trackEn = document.createElement('track');
+                            trackEn.kind = 'subtitles';
+                            trackEn.label = 'English';
+                            trackEn.srclang = 'en';
+                            trackEn.src = 'data:text/vtt;charset=utf-8,' + encodeURIComponent(subtitleData[enKey]); 
+                            trackEn.default = true; 
+                            videoPlayer.appendChild(trackEn);
+                        }
+
+                        if (typeof subtitleData !== 'undefined' && subtitleData[frKey]) {
+                            const trackFr = document.createElement('track');
+                            trackFr.kind = 'subtitles';
+                            trackFr.label = 'Français';
+                            trackFr.srclang = 'fr';
+                            trackFr.src = 'data:text/vtt;charset=utf-8,' + encodeURIComponent(subtitleData[frKey]); 
+                            videoPlayer.appendChild(trackFr);
+                        }
+
+                        videoPlayer.load();
+                        videoPlayer.play().catch(e => console.log("Autoplay blocked."));
+
+                        npTitle.innerText = v.title;
+                        npDesc.innerText = v.desc;
+                        
+                        if(window.innerWidth <= 800) {
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }
+                    });
+                    playlistContainer.appendChild(card);
+                });
+
+                if(filteredVideos.length === 0) {
+                    playlistContainer.innerHTML = "<p style='color:#666; text-align:center;'>No videos match your search.</p>";
+                }
+            }
+
+            // 3. Tab and Search Handlers
+            tabButtons.forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    tabButtons.forEach(b => b.classList.remove("active"));
+                    e.target.classList.add("active");
+                    currentCategory = e.target.getAttribute("data-category");
+                    searchBar.value = "";
+                    renderPlaylist();
+                });
+            });
+
+            searchBar.addEventListener("input", (e) => {
+                renderPlaylist(e.target.value);
+            });
+
+            // Reset Button Logic
+            resetBtn.addEventListener("click", () => {
+                if (confirm("Are you sure?  This will remove the badges that show which videos you have watched.")) {
+                    watchedVideos = [];
+                    localStorage.removeItem('paratextWatched');
+                    updateStats();
+                    renderPlaylist(searchBar.value); // Re-render to clear visual badges
+                }
+            });
+
+            // 4. Auto-pause observer
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting && !videoPlayer.paused) {
+                        videoPlayer.pause();
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            // 5. Video Progress Tracking for 90% completion
+            videoPlayer.addEventListener("timeupdate", () => {
+                if (!activeVideoUrl || videoPlayer.duration === 0 || isNaN(videoPlayer.duration)) return;
+                
+                const percentWatched = videoPlayer.currentTime / videoPlayer.duration;
+                
+                if (percentWatched >= 0.90 && !watchedVideos.includes(activeVideoUrl)) {
+                    watchedVideos.push(activeVideoUrl);
+                    localStorage.setItem('paratextWatched', JSON.stringify(watchedVideos));
+                    
+                    updateStats();
+                    renderPlaylist(searchBar.value); // Refresh the playlist to show the new badge
+                }
+            });
+
+            observer.observe(videoPlayer);
+            
+            // Initial calls
+            updateStats();
+            renderPlaylist();
+        });    
+    </script>
+</body>
+</html>

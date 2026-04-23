@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(sed 's/.*\\\\.//')",
+      "Bash(sed 's/\\\\.mp4$//')"
+    ],
+    "additionalDirectories": [
+      "c:\\projects\\dev\\PTXVids"
+    ]
+  }
+}
